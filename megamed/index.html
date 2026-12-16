@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MegaMed prototype</title>
+<meta name="claude:search" content="Prototype of a medical equipment concierge website. Visitors browse equipment such as wheelchairs, hospital beds and CPAP machines, view a wheelchair rental page for Anaheim, and try a request form that feeds a demo concierge desk.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#f4f8fb;--card:#fff;--ink:#0b1f3a;--mut:#51657d;--line:#dbe4ee;--brand:#0a7f86;--brand2:#065f66;--glow:#16b3bb;--navy:#071a33;--shadow:0 1px 2px rgba(11,31,58,.06),0 8px 24px rgba(11,31,58,.08)}
+@media(prefers-color-scheme:dark){:root{--bg:#07131f;--card:#0f2236;--ink:#eaf2fa;--mut:#a3b6cb;--line:#223750;--brand:#2bbfc7;--brand2:#7fe0e5;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main,footer .in{max-width:68rem;margin:auto;padding:1rem 1.25rem}
+a{color:inherit}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.1}
+h1{font-size:clamp(2.2rem,6vw,3.6rem);margin:.5rem 0 1rem}
+h2{font-size:clamp(1.5rem,3.5vw,2.1rem);margin:2.5rem 0 1rem}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .in{max-width:68rem;margin:auto;padding:.7rem 1.25rem;display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.3rem;text-decoration:none;margin-right:auto}
+.mark{display:grid;place-items:center;width:2rem;height:2rem;border-radius:.6rem;background:linear-gradient(135deg,var(--brand),var(--glow));color:#fff;font-size:1.1rem}
+header nav{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem}
+header nav a{text-decoration:none;color:var(--mut);font-size:.95rem}
+header nav a:hover{color:var(--ink)}
+button,.btn{font:700 1rem "Inter",system-ui,sans-serif;background:linear-gradient(180deg,var(--brand),var(--brand2));color:#fff;border:0;border-radius:.7rem;padding:.8rem 1.3rem;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 2px 8px rgba(6,95,102,.3);transition:transform .15s,box-shadow .15s}
+button:hover,.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(6,95,102,.35)}
+.hero{background:radial-gradient(60rem 30rem at 85% -10%,rgba(22,179,187,.35),transparent 60%),linear-gradient(160deg,#0b2a4d,var(--navy));color:#fff;border-radius:1.5rem;padding:clamp(1.5rem,5vw,3.5rem);margin-top:1rem}
+.hero p{color:#c7d6e6;max-width:40rem;font-size:1.15rem}
+.hero .eyebrow{display:inline-block;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#7fe0e5;margin:0}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;background:#fff;color:#0b1f3a;padding:1.1rem 1.3rem;border-radius:1rem;font-size:1.2rem;box-shadow:0 12px 40px rgba(0,0,0,.3);margin:1.5rem 0 1rem}
+.ask select,.ask input{font:inherit;color:#0b1f3a;background:#f4f8fb;border:1px solid #cbd8e5;border-radius:.5rem;padding:.4rem .5rem;max-width:100%;margin:.25rem}
+.ask button{margin:.25rem}
+.trust{list-style:none;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding:0;margin:1rem 0 0;font-size:.95rem;color:#c7d6e6}
+.trust li:before{content:"\2713\00a0";color:#7fe0e5;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;list-style:none;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.25rem;box-shadow:var(--shadow)}
+.steps b{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--brand);color:#fff;margin-bottom:.6rem}
+.steps span{display:block;font-weight:700;margin-bottom:.2rem}
+.steps small{color:var(--mut);font-size:1rem}
+ul.cat,.cat{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(16rem,1fr));gap:.8rem}
+.cat li{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1rem;display:flex;justify-content:space-between;gap:.5rem;align-items:center;transition:transform .15s,box-shadow .15s}
+.cat li:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.cat small{display:block;color:var(--mut)}
+.cat button{padding:.5rem .9rem;font-size:.95rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.25rem;margin:.9rem 0;box-shadow:var(--shadow)}
+label{display:block;margin:.9rem 0;font-weight:700}
+label input,label select,label textarea{display:block;width:100%;font:inherit;font-weight:400;padding:.7rem .8rem;margin-top:.3rem;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:.6rem}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--brand)}
+details.box summary{cursor:pointer}
+section[hidden]{display:none}
+.err{color:#c4001a;font-weight:700}
+.hp{position:absolute;left:-9999px}
+footer{background:var(--navy);color:#9db2c8;margin-top:4rem;font-size:.9rem}
+footer a{color:#cfe0ef}
+:focus-visible{outline:3px solid #4da3ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+h1{font-weight:800}
+.hgrid{display:grid;grid-template-columns:1.2fr .8fr;gap:2rem;align-items:center}
+@media(max-width:52rem){.hgrid{grid-template-columns:1fr}}
+.pill{display:inline-flex;align-items:center;gap:.5rem;font-size:.9rem;color:#bfeff2;background:rgba(127,224,229,.12);border:1px solid rgba(127,224,229,.3);border-radius:99px;padding:.3rem .8rem;margin:0}
+.pill i{width:.5rem;height:.5rem;border-radius:50%;background:#4be0a8}
+.sample{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:1.2rem;padding:1.2rem}
+.sample h3{margin:0 0 .2rem;font-size:1.05rem;color:#fff}
+.sample .meta{color:#aac0d6;font-size:.9rem;margin:0 0 1rem}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 .9rem 2rem;color:#9fb6cc;font-size:.95rem}
+.tl li:before{content:"";position:absolute;left:.45rem;top:.35rem;width:.7rem;height:.7rem;border-radius:50%;border:2px solid #5d7a96}
+.tl li:after{content:"";position:absolute;left:.75rem;top:1.15rem;bottom:-.1rem;width:2px;background:#2d4a66}
+.tl li:last-child:after{display:none}
+.tl li.done{color:#e8f3fb}
+.tl li.done:before{background:#4be0a8;border-color:#4be0a8}
+.tl li.now{color:#fff;font-weight:700}
+.tl li.now:before{background:#16b3bb;border-color:#7fe0e5;box-shadow:0 0 0 4px rgba(22,179,187,.25)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:1rem;overflow:hidden;margin:1.5rem 0}
+.stats div{background:var(--card);padding:1.1rem 1.25rem}
+.stats b{display:block;font-size:1.7rem;letter-spacing:-.02em}
+.stats span{color:var(--mut);font-size:.95rem}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(20rem,1fr));gap:1rem}
+.cgroup{background:var(--card);border:1px solid var(--line);border-radius:1.1rem;padding:1.25rem;box-shadow:var(--shadow)}
+.ch{display:flex;align-items:center;gap:.75rem;margin-bottom:.5rem}
+.ch h3{margin:0;font-size:1.2rem}
+.ci{display:grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:.7rem;background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+.ci svg{width:1.4rem;height:1.4rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clist{list-style:none;margin:0;padding:0}
+.clist li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem 0;border-top:1px solid var(--line)}
+.clist small{display:block;color:var(--mut)}
+.clist button{background:transparent;color:var(--brand);box-shadow:none;border:1px solid var(--line);padding:.4rem .8rem;font-size:.9rem}
+.clist button:hover{border-color:var(--brand);transform:none;box-shadow:none}
+.faq details{border-bottom:1px solid var(--line);padding:1rem 0}
+.faq summary{cursor:pointer;font-weight:700;font-size:1.05rem}
+.faq p{color:var(--mut);margin:.6rem 0 0;max-width:46rem}
+.cta{background:linear-gradient(160deg,#0b2a4d,var(--navy));color:#fff;border-radius:1.5rem;padding:clamp(1.5rem,4vw,3rem);margin:3rem 0 1rem;display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;justify-content:space-between}
+.cta h2{margin:0;color:#fff}
+.cta p{color:#c7d6e6;margin:.4rem 0 0}
+.cta .btn{background:#fff;color:#0b2a4d;box-shadow:none}
+.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2rem;padding:2rem 0}
+@media(max-width:46rem){.fgrid{grid-template-columns:1fr}}
+.fgrid h4{color:#fff;margin:0 0 .6rem;font-size:1rem}
+.fgrid a{display:block;margin:.3rem 0;text-decoration:none}
+.fgrid a:hover{text-decoration:underline}
+.fnote{border-top:1px solid #1d3552;padding-top:1rem;font-size:.85rem}
+[hidden]{display:none!important}
+.hero h1{font-size:clamp(2rem,4.4vw,3.2rem)}
+.ask select{max-width:min(20rem,100%)}
+.ask input{flex:1;min-width:12rem}
+.cats{grid-template-columns:repeat(auto-fit,minmax(24rem,1fr));align-items:start}
+@media(max-width:28rem){.cats{grid-template-columns:1fr}}
+.zip h2{margin:0 0 .25rem;font-size:1.4rem}
+.zrow{display:grid;grid-template-columns:9rem minmax(0,1fr) auto;gap:1rem;align-items:end}
+.zrow label{margin:.5rem 0 0}
+.zrow button{margin-bottom:0}
+@media(max-width:40rem){.zrow{grid-template-columns:1fr}}
+@media(max-width:40rem){.stats b{font-size:1.25rem}.stats div{padding:.9rem 1rem}}
+/* =========================================================
+   Minimalist theme: monochrome, hairlines, no shadows or gradients,
+   small radii, generous space. Overrides the earlier styles.
+   ========================================================= */
+:root{--bg:#fff;--card:#fff;--ink:#111;--mut:#6b6b6b;--line:#e6e6e6;--brand:#111;--brand2:#111;--glow:#111;--navy:#fff;--shadow:none;--on:#fff;--soft:#f6f6f6}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0d0d;--card:#0d0d0d;--ink:#f2f2f2;--mut:#9a9a9a;--line:#262626;--brand:#f2f2f2;--brand2:#f2f2f2;--glow:#f2f2f2;--navy:#0d0d0d;--shadow:none;--on:#0d0d0d;--soft:#161616}}
+body{font-size:16px;line-height:1.7}
+main{padding-top:2rem;padding-bottom:3rem}
+main,footer .in,header .in{max-width:64rem}
+h1,h2,h3{font-weight:600;letter-spacing:-.03em}
+h1{font-weight:600}
+h2{margin:4rem 0 1.25rem;font-size:clamp(1.4rem,3vw,1.8rem)}
+::selection{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* header */
+header{background:color-mix(in srgb,var(--bg) 92%,transparent)}
+header .in{padding:1rem 1.25rem}
+.brand{font-weight:600;font-size:1.1rem;letter-spacing:-.02em;gap:.55rem}
+.mark{width:1.7rem;height:1.7rem;border-radius:.3rem;background:var(--ink);color:var(--bg);font-size:.95rem;font-weight:600}
+header nav a{font-size:.9rem}
+.sb input{border-radius:.4rem;background:var(--soft);border-color:transparent;padding-block:.5rem}
+.sb input:focus{outline:1px solid var(--ink);outline-offset:0;background:var(--bg)}
+.sres{border-radius:.5rem;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.sres li{border-radius:.3rem}
+.sres li.on{background:var(--soft)}
+
+/* buttons */
+button,.btn{background:var(--ink);color:var(--bg);font-weight:500;font-size:.95rem;border-radius:.4rem;padding:.7rem 1.2rem;box-shadow:none;letter-spacing:-.005em}
+button:hover,.btn:hover{transform:none;box-shadow:none;opacity:.82}
+button.big,.btn.big{font-size:1rem;padding:.85rem 1.5rem;border-radius:.4rem}
+.clist button,.clist a.rbtn{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:.4rem;font-weight:500}
+.clist button:hover,.clist a.rbtn:hover{border-color:var(--ink);opacity:1}
+
+/* hero: light, type-led */
+.hero{background:none;color:var(--ink);border-radius:0;padding:clamp(2rem,6vw,4.5rem) 0 clamp(1.5rem,4vw,3rem);margin-top:0}
+.hero h1{font-size:clamp(2.2rem,5vw,3.6rem);font-weight:600;letter-spacing:-.04em;line-height:1.02}
+.hero p{color:var(--mut);font-size:1.1rem;max-width:34rem}
+.hero .eyebrow{color:var(--mut);font-size:.78rem;letter-spacing:.14em}
+.pill{color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:.3rem;font-size:.8rem}
+.pill i{background:var(--ink)}
+.ask{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:.5rem;box-shadow:none;font-size:1.05rem;padding:1rem 1.1rem}
+.ask select,.ask input{background:var(--soft);color:var(--ink);border:1px solid transparent;border-radius:.35rem}
+.ask select:focus,.ask input:focus{border-color:var(--ink);outline:0}
+.trust{color:var(--mut);font-size:.88rem}
+.trust li:before{color:var(--ink)}
+.pop{color:var(--mut)}
+.pop a{color:var(--ink);border-color:var(--line);border-radius:.3rem}
+.pop a:hover{background:var(--soft)}
+.sample{background:var(--soft);border:0;border-radius:.6rem}
+.sample h3{color:var(--ink)}
+.sample .meta{color:var(--mut)}
+.tl li{color:var(--mut)}
+.tl li:before{border-color:var(--line);background:var(--bg)}
+.tl li:after{background:var(--line)}
+.tl li.done{color:var(--ink)}
+.tl li.done:before{background:var(--ink);border-color:var(--ink)}
+.tl li.now{color:var(--ink)}
+.tl li.now:before{background:var(--bg);border-color:var(--ink);box-shadow:0 0 0 4px var(--soft)}
+
+/* surfaces: hairlines only */
+.steps li,.box,.cgroup,.cat li,.rel a,.facts li,.side,.rform fieldset,.stats{border-radius:.5rem;box-shadow:none}
+.steps li:hover,.cgroup:hover,.cat li:hover{box-shadow:none;transform:none}
+.rel a:hover{transform:none;box-shadow:none;border-color:var(--ink)}
+.steps b{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:.3rem;width:1.8rem;height:1.8rem;font-weight:500;font-size:.85rem}
+.ci{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:.4rem}
+.ci.big{border-radius:.5rem}
+.rform legend b{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:.3rem}
+.side li:before{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:.3rem}
+.stats{gap:0;background:none}
+.stats div{border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{font-weight:600}
+.stats{border-left:0;border-right:0;border-radius:0}
+.cgroup{padding:1.5rem}
+.clist li{border-top-color:var(--line)}
+label{font-weight:500;font-size:.95rem}
+label input,label select,label textarea{border-radius:.4rem;background:var(--bg)}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--ink);outline:0}
+.photo img{border-radius:.5rem}
+.faq summary{font-weight:500}
+.badge.rx{color:var(--mut)}
+.err{color:#b00020}
+
+/* closing call to action and footer */
+.cta{background:var(--soft);color:var(--ink);border-radius:.6rem;padding:clamp(1.75rem,5vw,3.5rem)}
+.cta h2{color:var(--ink)}
+.cta p{color:var(--mut)}
+.cta .btn{background:var(--ink);color:var(--bg)}
+footer{background:transparent;color:var(--mut);border-top:1px solid var(--line);margin-top:5rem}
+footer a{color:var(--mut)}
+footer a:hover{color:var(--ink)}
+.fgrid h4{color:var(--ink);font-weight:500}
+.fnote{border-top-color:var(--line)}
+
+/* mobile */
+@media(max-width:52rem){
+  .mbar{background:color-mix(in srgb,var(--bg) 94%,transparent)}
+  .mbar a{border-radius:.4rem;font-weight:500}
+  .mbar a.go{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .stats div{border-right:0;border-bottom:1px solid var(--line)}
+}
+
+/* =========================================================
+   Cinematic home: one claim per screen, big type, product art,
+   light and dark sections. Original design; no third-party assets.
+   ========================================================= */
+:root{--mint:#34f5c5;--blue:#6aa8ff;--k:#000;--k2:#0b0b0d;--k3:#1d1d1f;--w:#f5f5f7;--g:#86868b;--g2:#a1a1a6}
+/* dark glass header everywhere */
+header{background:rgba(0,0,0,.92);border-bottom:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+header .in{padding:.7rem 1.25rem}
+.brand{color:var(--w)}
+.mark{background:var(--w);color:var(--k)}
+header nav a{color:var(--g2);font-size:.82rem}
+header nav a:hover{color:#fff}
+header .btn{background:var(--mint);color:#00130e;border-radius:999px;font-weight:600;font-size:.82rem;padding:.45rem 1rem}
+header .btn:hover{opacity:1;filter:brightness(1.08)}
+.sb input{background:rgba(255,255,255,.1);color:#fff}
+.sb input::placeholder{color:var(--g2)}
+.sb svg{stroke:var(--g2)}
+.sb kbd{color:var(--g2);border-color:rgba(255,255,255,.2)}
+footer{background:var(--k);color:var(--g);border-top:1px solid var(--k3);margin-top:0}
+footer a{color:var(--g2)}
+footer a:hover{color:#fff}
+.fgrid h4{color:var(--w)}
+.fnote{border-top-color:var(--k3)}
+.mbar{background:rgba(0,0,0,.85);border-top-color:rgba(255,255,255,.1)}
+.mbar a{color:#fff;border-color:rgba(255,255,255,.2)}
+.mbar a.go{background:var(--mint);border-color:var(--mint);color:#00130e}
+
+/* home takes the full width */
+main:has(#v-home:not([hidden])){max-width:none;padding:0}
+.cx-in{max-width:80rem;margin:0 auto;padding:0 clamp(1.25rem,4vw,3rem)}
+.cx-narrow{max-width:52rem}
+.cx-center{text-align:center}
+.cx-eyebrow{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--g2);margin:0 0 1.5rem;font-weight:500}
+.cx-big{font-size:clamp(2.8rem,9vw,8rem);line-height:.98;letter-spacing:-.05em;font-weight:700;margin:0}
+.cx-h2{font-size:clamp(2rem,5vw,3.6rem);letter-spacing:-.04em;font-weight:700;margin:0 0 1rem;line-height:1.05}
+.cx-lede{text-wrap:pretty;font-size:clamp(1.05rem,1.6vw,1.4rem);line-height:1.5;color:var(--g);max-width:44rem;margin:1.5rem 0 0}
+.cx-center .cx-lede{margin-inline:auto}
+.cx-fine{font-size:.8rem;color:var(--g)}
+.cx-light{background:var(--w);color:var(--k3)}
+.cx-dark{background:var(--k);color:var(--w)}
+.cx-dark .cx-lede{color:var(--g2)}
+
+/* hero */
+.cx-hero{position:relative;min-height:calc(100svh - 3.4rem);background:var(--k);color:#fff;display:grid;align-items:center;overflow:hidden;isolation:isolate}
+.cx-aurora{position:absolute;inset:-20%;z-index:-1;filter:blur(60px);opacity:.9;
+  background:radial-gradient(40% 35% at 30% 40%,rgba(52,245,197,.38),transparent 70%),
+             radial-gradient(35% 35% at 72% 30%,rgba(106,168,255,.34),transparent 70%),
+             radial-gradient(45% 40% at 55% 85%,rgba(52,245,197,.16),transparent 70%);
+  animation:drift 22s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(4%,-3%,0) scale(1.12) rotate(6deg)}}
+.cx-hero-in{text-align:center;padding-block:clamp(3rem,10vh,7rem)}
+.cx-hero .cx-eyebrow{color:var(--mint)}
+.cx-h1{font-size:clamp(2.6rem,8vw,7.2rem);line-height:1.02;letter-spacing:-.05em;font-weight:700;margin:0}
+.rw{display:block;height:1.18em;overflow:hidden}
+.rwi{display:block;animation:rot 12.5s cubic-bezier(.7,0,.2,1) infinite}
+.rwi b{display:block;height:1.18em;line-height:1.18;background:linear-gradient(90deg,var(--mint),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+@keyframes rot{0%,16%{transform:translateY(0)}20%,36%{transform:translateY(-1.18em)}40%,56%{transform:translateY(-2.36em)}60%,76%{transform:translateY(-3.54em)}80%,96%{transform:translateY(-4.72em)}100%{transform:translateY(-5.9em)}}
+.cx-sub{text-wrap:balance;font-size:clamp(1.05rem,1.8vw,1.5rem);color:var(--g2);max-width:40rem;margin:1.6rem auto 2.4rem;line-height:1.45}
+.cx-ask{display:inline-flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.5rem .75rem;padding:.6rem .6rem .6rem 1.4rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:var(--g2);font-size:1.05rem;max-width:100%}
+.cx-ask select,.cx-ask input{font:inherit;color:#fff;background:rgba(255,255,255,.1);border:1px solid transparent;border-radius:999px;padding:.6rem 1rem;max-width:min(16rem,100%);min-width:0}
+.cx-ask input{width:15rem}
+.cx-ask input::placeholder{color:var(--g2)}
+.cx-ask select option{color:#000}
+.cx-ask select:focus,.cx-ask input:focus{outline:0;border-color:var(--mint)}
+.cx-ask button,.cx-cta{background:var(--mint);color:#00130e;font-weight:600;font-size:1rem;border-radius:999px;padding:.8rem 1.6rem;border:0}
+.cx-ask button:hover,.cx-cta:hover{opacity:1;filter:brightness(1.08);transform:none}
+.cx-link{margin:1.4rem 0 0}
+.cx-link a{color:var(--mint);text-decoration:none;font-size:1.05rem}
+.cx-link a:hover{text-decoration:underline}
+.cx-scroll{position:absolute;left:50%;bottom:1.5rem;translate:-50% 0;width:1.5rem;height:2.4rem;border:1.5px solid rgba(255,255,255,.35);border-radius:999px}
+.cx-scroll i{position:absolute;left:50%;top:.45rem;width:3px;height:.5rem;border-radius:3px;background:#fff;translate:-50% 0;animation:cue 1.8s ease-in-out infinite}
+@keyframes cue{0%{opacity:0;translate:-50% 0}30%{opacity:1}100%{opacity:0;translate:-50% .9rem}}
+
+/* statement */
+.cx-statement{padding-top:clamp(5rem,14vw,11rem)}
+.cx-statement .cx-big{color:var(--k3);max-width:14ch}
+.cx-marquee{overflow:hidden;margin:clamp(3rem,8vw,6rem) 0;border-block:1px solid #d2d2d7;padding:1.1rem 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.cx-marquee div{display:flex;gap:3rem;width:max-content;animation:mq 38s linear infinite}
+.cx-marquee span{font-size:clamp(1.3rem,3vw,2.2rem);font-weight:600;letter-spacing:-.03em;color:#a1a1a6;white-space:nowrap}
+.cx-marquee span:nth-child(3n){color:var(--k3)}
+@keyframes mq{to{transform:translateX(-50%)}}
+.cx-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:2rem;padding-bottom:clamp(4rem,10vw,8rem)}
+.cx-nums b{display:block;font-size:clamp(3.5rem,8vw,6.5rem);letter-spacing:-.05em;line-height:1;font-weight:700;color:var(--k3)}
+.cx-nums span{color:var(--g);font-size:1.05rem}
+
+/* product tiles */
+.cx-tiles-wrap{background:var(--w);padding-bottom:12px}
+.cx-tiles-wrap .cx-h2{color:var(--k3);padding-top:1rem}
+.cx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.tile{position:relative;overflow:hidden;border-radius:28px;min-height:clamp(30rem,52vw,44rem);padding:clamp(1.75rem,4vw,3.25rem);display:flex;flex-direction:column;isolation:isolate;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tile:hover{transform:scale(.992)}
+.tile.dark{background:var(--k);color:var(--w)}
+.tile.lite{background:#fff;color:var(--k3)}
+.tile h3{font-size:clamp(2rem,4vw,3.4rem);letter-spacing:-.045em;line-height:1;margin:0;font-weight:700}
+.tile .tl2{font-size:clamp(1rem,1.5vw,1.3rem);margin:.7rem 0 0;max-width:22rem;line-height:1.35}
+.tile.dark .tl2{color:var(--g2)}.tile.lite .tl2{color:var(--g)}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:1.4rem;position:relative;z-index:2}
+.chip{font:500 .88rem Inter,system-ui,sans-serif;border-radius:999px;padding:.45rem .9rem;border:1px solid;background:transparent;box-shadow:none;cursor:pointer}
+.tile.dark .chip{color:var(--w);border-color:rgba(255,255,255,.25)}
+.tile.lite .chip{color:var(--k3);border-color:#d2d2d7}
+.tile.dark .chip:hover{background:var(--mint);color:#00130e;border-color:var(--mint);opacity:1}
+.tile.lite .chip:hover{background:var(--k3);color:#fff;border-color:var(--k3);opacity:1}
+.chip small{display:none}
+.art{position:absolute;left:50%;bottom:-1rem;width:min(92%,34rem);translate:-50% 0;z-index:0;animation:float 7s ease-in-out infinite}
+.art svg{width:100%;height:auto;display:block;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.tile.dark .art svg{stroke:var(--mint);filter:drop-shadow(0 0 14px rgba(52,245,197,.45))}
+.tile.lite .art svg{stroke:var(--k3)}
+.tile::before{content:"";position:absolute;left:50%;bottom:-20%;width:90%;aspect-ratio:1;translate:-50% 0;border-radius:50%;z-index:-1;filter:blur(40px)}
+.tile.dark::before{background:radial-gradient(circle,rgba(52,245,197,.22),transparent 65%)}
+.tile.lite::before{background:radial-gradient(circle,rgba(106,168,255,.22),transparent 65%)}
+@keyframes float{50%{translate:-50% -.6rem}}
+@media(max-width:52rem){.cx-tiles{grid-template-columns:1fr}.tile{min-height:30rem}}
+
+/* how it works */
+.cx-how{padding:clamp(5rem,12vw,10rem) 0}
+.cx-steps{list-style:none;margin:0;padding:0}
+.cx-steps li{display:grid;grid-template-columns:minmax(5rem,14rem) 1fr;gap:1rem 2rem;align-items:center;padding:clamp(1.8rem,4vw,3.2rem) 0;border-top:1px solid var(--k3)}
+.cx-steps li:last-child{border-bottom:1px solid var(--k3)}
+.cx-steps i{font-style:normal;font-size:clamp(3.5rem,11vw,9rem);font-weight:700;letter-spacing:-.06em;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(52,245,197,.7)}
+.cx-steps h3{font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.04em;margin:0 0 .4rem;font-weight:700}
+.cx-steps p{margin:0;color:var(--g2);font-size:clamp(1rem,1.5vw,1.25rem);max-width:34rem}
+@media(max-width:40rem){.cx-steps li{grid-template-columns:1fr}}
+
+/* story */
+.cx-story{padding:clamp(4rem,10vw,9rem) 0;background:linear-gradient(180deg,var(--k),var(--k2))}
+.cx-story-in{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(2rem,6vw,5rem);align-items:center}
+.cx-track{border-radius:28px;padding:1.8rem;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.cx-track h3{margin:0;font-size:1.5rem;letter-spacing:-.03em}
+.cx-track .meta{color:var(--g2);margin:.2rem 0 1.4rem}
+.cx-track ol{list-style:none;margin:0;padding:0}
+.cx-track li{position:relative;padding:0 0 1.1rem 2.2rem;color:var(--g)}
+.cx-track li:before{content:"";position:absolute;left:.3rem;top:.35rem;width:.8rem;height:.8rem;border-radius:50%;border:2px solid #48484a;background:var(--k)}
+.cx-track li:after{content:"";position:absolute;left:.68rem;top:1.25rem;bottom:-.15rem;width:2px;background:#2c2c2e}
+.cx-track li:last-child:after{display:none}
+.cx-track li.done{color:var(--w)}.cx-track li.done:before{background:var(--mint);border-color:var(--mint)}
+.cx-track li.now{color:#fff;font-weight:600}.cx-track li.now:before{border-color:var(--mint);box-shadow:0 0 0 5px rgba(52,245,197,.2),0 0 16px var(--mint)}
+@media(max-width:52rem){.cx-story-in{grid-template-columns:1fr}}
+
+/* zip */
+.cx-zip{padding:clamp(4rem,10vw,8rem) 0}
+.cx-zip .cx-h2,.cx-faq .cx-h2{color:var(--k3)}
+.cx-zrow{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:2rem}
+.cx-zrow input,.cx-zrow select{font:inherit;font-size:1.1rem;padding:.9rem 1.2rem;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:var(--k3);min-width:0;max-width:100%}
+.cx-zrow input{width:10rem;text-align:center}
+.cx-zrow select{width:min(20rem,100%)}
+.cx-zrow input:focus,.cx-zrow select:focus{outline:0;border-color:var(--k3)}
+.cx-zrow button,#zreq{background:var(--k3);color:#fff;border-radius:999px;padding:.9rem 1.7rem;font-size:1.05rem}
+#zout{font-size:1.15rem;margin:1.5rem auto 0;max-width:40rem;color:var(--k3)}
+#zreq{margin-top:1rem}
+
+/* faq */
+.cx-faq{padding:0 0 clamp(4rem,10vw,8rem)}
+.cx-faq .faq details{border-bottom:1px solid #d2d2d7}
+.cx-faq .faq summary{font-size:1.25rem;font-weight:600;letter-spacing:-.02em;color:var(--k3);padding:.3rem 0}
+.cx-faq .faq p{color:var(--g);font-size:1.05rem}
+
+/* final */
+.cx-final{position:relative;overflow:hidden;isolation:isolate;padding:clamp(6rem,16vw,13rem) 0}
+.cx-aurora2{inset:-30%;opacity:.7}
+.cx-final .cx-lede{margin-bottom:2.2rem}
+.cx-cta{display:inline-block;text-decoration:none;font-size:1.15rem;padding:1rem 2.2rem}
+
+/* motion */
+@supports(animation-timeline:view()){
+  .cx-in .rv,.cx-track.rv,.cx-steps .rv{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+}
+@media(prefers-reduced-motion:reduce){.cx-aurora,.rwi,.cx-marquee div,.art,.cx-scroll i{animation:none!important}.cx-marquee{overflow-x:auto}}
+@media(max-width:40rem){.cx-ask{border-radius:1.6rem;padding:1rem}.cx-ask input{width:100%}.cx-ask select{max-width:100%;width:100%}.cx-ask button{width:100%}.cx-scroll{display:none}}
+@media(max-width:52rem){header nav{display:none}header .in{flex-wrap:nowrap}header .btn{display:inline-block;margin-left:auto}.brand{margin-right:0}}
+
+</style>
+</head>
+<body>
+<header><div class="in"><a class="brand" href="#home"><span class="mark">M</span>MegaMed</a><nav><a href="#home">Equipment</a><a href="#anaheim-wheelchairs">Anaheim</a><a href="#cities">Cities</a><a href="#blog">Guides</a><a href="#recycle">Recycling</a><a href="#desk">Desk</a></nav><a class="btn" href="#request">Request equipment</a></div></header>
+<main>
+<section id="v-home">
+
+<!-- 1. HERO -->
+<div class="cx-hero">
+  <div class="cx-aurora" aria-hidden="true"></div>
+  <div class="cx-in cx-hero-in">
+    <p class="cx-eyebrow">MegaMed &middot; Medical equipment concierge</p>
+    <h1 class="cx-h1">Medical equipment<br>delivered to
+      <span class="rw" aria-label="your hotel, a cruise ship, your front door, the airport, any city"><span class="rwi" aria-hidden="true"><b>your hotel.</b><b>a cruise ship.</b><b>your front door.</b><b>the airport.</b><b>any city.</b><b>your hotel.</b></span></span>
+    </h1>
+    <p class="cx-sub">Tell us what you need and where you are. We find it, handle the prescription, and have it set up and picked up.</p>
+    <div class="cx-ask"><span>I need</span><select id="qi" aria-label="Equipment"></select><span>in</span><input id="qc" list="cl" aria-label="City, hotel or port" placeholder="city, hotel or port"><button id="go">Start my request</button></div>
+    <p class="cx-link"><a href="#zipcheck" onclick="document.getElementById('zipcheck').scrollIntoView({behavior:'smooth'});return false">Or check delivery to your ZIP code &rsaquo;</a></p>
+  </div>
+  <div class="cx-scroll" aria-hidden="true"><i></i></div>
+</div>
+
+<!-- 2. STATEMENT + MARQUEE -->
+<div class="cx-light cx-statement">
+  <div class="cx-in">
+    <h2 class="cx-big rv">Wherever there&rsquo;s a patient.</h2>
+    <p class="cx-lede rv">A CPAP to a cruise ship in Alaska. A wheelchair to a hotel near Disneyland. A hospital bed to a living room in Houston. One request, and we handle the calls, the paperwork and the courier.</p>
+  </div>
+  <div class="cx-marquee" aria-hidden="true"><div><span>Anaheim</span><span>Alaska cruise ports</span><span>Las Vegas</span><span>Orlando</span><span>New York</span><span>Honolulu</span><span>Hotels</span><span>Airports</span><span>Homes</span><span>Anaheim</span><span>Alaska cruise ports</span><span>Las Vegas</span><span>Orlando</span><span>New York</span><span>Honolulu</span><span>Hotels</span><span>Airports</span><span>Homes</span></div></div>
+  <div class="cx-in cx-nums">
+    <div class="rv"><b id="n-items">21</b><span>kinds of equipment</span></div>
+    <div class="rv"><b id="n-cities">960</b><span>US cities</span></div>
+    <div class="rv"><b>1</b><span>price, confirmed before you pay</span></div>
+  </div>
+</div>
+
+<!-- 3. PRODUCT TILES -->
+<div class="cx-tiles-wrap">
+  <div class="cx-in"><h2 class="cx-h2 rv">What we can bring you.</h2></div>
+  <div class="cx-tiles" id="cat"></div>
+</div>
+
+<!-- 4. HOW IT WORKS -->
+<div class="cx-dark cx-how">
+  <div class="cx-in">
+    <p class="cx-eyebrow">How it works</p>
+    <ol class="cx-steps">
+      <li class="rv"><i>01</i><div><h3>Tell us.</h3><p>The item, the place, the date. Add your prescription, or your doctor&rsquo;s number and we&rsquo;ll call.</p></div></li>
+      <li class="rv"><i>02</i><div><h3>We source it.</h3><p>We find a local supplier and send you one all-in price. Nothing is charged until you agree.</p></div></li>
+      <li class="rv"><i>03</i><div><h3>It arrives.</h3><p>Delivered, set up, and picked up when you&rsquo;re done. We coordinate every handoff.</p></div></li>
+    </ol>
+  </div>
+</div>
+
+<!-- 5. EXAMPLE STORY -->
+<div class="cx-dark cx-story">
+  <div class="cx-in cx-story-in">
+    <div>
+      <p class="cx-eyebrow">A real kind of request</p>
+      <h2 class="cx-big">A CPAP,<br>to a ship<br>in Alaska.</h2>
+      <p class="cx-lede">The patient had a day in port. We reached the physician for the prescription, found a local supplier and had it at the dock.</p>
+    </div>
+    <div class="cx-track rv" aria-label="Example request">
+      <h3>CPAP machine</h3><p class="meta">Cruise port, Alaska</p>
+      <ol><li class="done">Request received</li><li class="done">Prescription handled with the physician</li><li class="now">Local supplier confirmed</li><li>Out for delivery</li><li>Delivered and set up</li></ol>
+    </div>
+  </div>
+</div>
+
+<!-- 6. ZIP -->
+<div class="cx-light cx-zip" id="zipcheck">
+  <div class="cx-in cx-center">
+    <h2 class="cx-h2 rv">Is it available near you?</h2>
+    <p class="cx-lede rv">Enter a ZIP code for a delivery estimate.</p>
+    <div class="cx-zrow"><input id="zip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="ZIP code" aria-label="ZIP code"><select id="zi" aria-label="Equipment"></select><button id="zgo">Check delivery</button></div>
+    <p id="zout" role="status"></p><button id="zreq" hidden>Request this item</button>
+    <p class="cx-fine">Demo with made-up sample figures. Try 92802, 10001, 60601 or 77002.</p>
+  </div>
+</div>
+
+<!-- 7. FAQ -->
+<div class="cx-light cx-faq">
+  <div class="cx-in cx-narrow">
+    <h2 class="cx-h2">Questions.</h2>
+    <div class="faq">
+      <details><summary>Do I need a prescription?</summary><p>Some items do, such as CPAP and BiPAP machines, oxygen concentrators and nebulizers. Send it with your request, or give us your physician&rsquo;s contact and we will ask for it.</p></details>
+      <details><summary>How fast can you deliver?</summary><p>It depends on the item and where you are. We check with a local supplier and tell you the timing before you pay.</p></details>
+      <details><summary>When do I pay?</summary><p>After we confirm availability and send you one total price. Nothing is charged before then.</p></details>
+      <details><summary>Can you deliver to a hotel or a cruise port?</summary><p>In many cases, yes. Tell us the address, the dates and who will meet the delivery, and we confirm what is possible.</p></details>
+      <details><summary>Can I rent instead of buy?</summary><p>On most items you can choose either when you request. Tell us how long you need it.</p></details>
+      <details><summary>What can I do with equipment I no longer use?</summary><p>Use the Recycling page to tell us what you have and where it is.</p></details>
+    </div>
+  </div>
+</div>
+
+<!-- 8. FINAL CTA -->
+<div class="cx-dark cx-final">
+  <div class="cx-aurora cx-aurora2" aria-hidden="true"></div>
+  <div class="cx-in cx-center cx-final-in">
+    <h2 class="cx-big">Tell us where.</h2>
+    <p class="cx-lede">We&rsquo;ll come back with availability, timing and one price.</p>
+    <a class="cx-cta" href="#request">Start a request</a>
+  </div>
+</div>
+
+</section>
+
+<section id="v-anaheim-wheelchairs" hidden>
+<h1>Wheelchair rental in Anaheim</h1>
+<p>Visiting Disneyland or staying nearby? Tell us your hotel and dates and we’ll arrange a wheelchair from a local supplier, with delivery and pickup.</p>
+<div class="box"><b>Choose your chair</b><p>Standard manual, lightweight transport, or wide seat. Tell us the rider’s height and weight and whether someone will be pushing.</p></div>
+<div class="box"><b>Delivery</b><p>To a hotel, vacation rental or home. We confirm the time window and the all-in price before you pay.</p></div>
+<div class="box"><b>Pickup</b><p>Tell us your checkout day and where the chair can be left. We confirm the handoff with you.</p></div>
+<button data-item="Wheelchair" data-city="Anaheim, CA">Request a wheelchair</button>
+</section>
+
+<section id="v-cities" hidden>
+<h1>Request from 960 US cities</h1>
+<p>Choose your city to start a request. We confirm availability and timing with a local source before you pay.</p>
+<label>Search by city or state code<input id="cq" placeholder="Anaheim or CA"></label>
+<ul class="cat" id="cities"></ul>
+<p><small>City names from GeoNames.org (CC BY 4.0).</small></p>
+</section>
+<datalist id="cl"></datalist>
+
+<section id="v-blog" hidden>
+<h1>Guides</h1>
+<p>Sample articles to show the layout. Have them reviewed before publishing.</p>
+<details class="box"><summary><b>Renting a wheelchair for a theme park trip</b></summary><p>Decide how far the rider can walk and whether someone will push. Ask about seat width, weight limits and folding size for your rental car. Book delivery to your hotel, and confirm where to leave the chair at pickup.</p></details>
+<details class="box"><summary><b>Flying with a portable oxygen concentrator</b></summary><p>Check that your model is accepted by your airline and ask what paperwork it wants. Plan battery time for the whole trip, including delays, and carry spares. Ask your doctor about settings for altitude.</p></details>
+<details class="box"><summary><b>What to ask before renting a hospital bed at home</b></summary><p>Measure doorways and the room, and check the floor and outlet. Ask who delivers and sets it up, what the mattress options are, and how pickup works when you no longer need it.</p></details>
+</section>
+
+<section id="v-recycle" hidden>
+<h1>Recycle your oxygen concentrator</h1>
+<p>Send us equipment you no longer use. Demo only: nothing is sent or saved, so use made-up details.</p>
+<label>Equipment<select id="yi"><option>Oxygen concentrator, home</option><option>Oxygen concentrator, portable</option><option>CPAP or BiPAP machine</option><option>Other respiratory equipment</option></select></label>
+<label>Brand and model<input id="yb"></label>
+<label>Quantity<input id="yq" type="number" min="1" value="1"></label>
+<label>Condition<select id="yc"><option>Working</option><option>Not working</option><option>Not sure</option></select></label>
+<label>Pickup ZIP code<input id="yz" inputmode="numeric" maxlength="5"></label>
+<div class="box"><b>Before you send it</b><p>Remove tubing, masks, cannulas, filters and any memory card. Wipe down the outside. Leave out names, prescriptions and other personal papers.</p></div>
+<p id="yerr" role="alert"></p><p id="yok" role="status"></p>
+<button id="ysend">Request a shipping label or pickup</button>
+</section>
+
+<section id="v-request" hidden>
+<h1>Your request</h1>
+<p>Demo only: nothing is sent or saved after you close the page. Use made-up details.</p>
+<label>Equipment<select id="ri"></select></label>
+<label>Rent or buy<select id="rm"><option>Rent</option><option>Buy</option></select></label>
+<label>Delivery location<input id="rc" list="cl"></label>
+<label>Needed by<input id="rd" type="date"></label>
+<p id="rx" class="box">This item needs a prescription. We’ll ask for it, or for your physician’s contact, through a secure upload.</p>
+<p id="err" role="alert"></p>
+<button id="send">Add to concierge desk</button>
+</section>
+
+<section id="v-desk" hidden>
+<h1>Concierge desk</h1>
+<p>Sample orders. In the live site this is private to your team. Select the status button to move an order forward.</p>
+<div id="orders"></div>
+</section>
+</main>
+<footer><div class="in"><div class="fgrid">
+<div><b style="color:#fff;font-size:1.2rem">MegaMed</b><p>We find, arrange and deliver medical equipment, with the paperwork handled and the price confirmed before you pay.</p></div>
+<div><h4>Equipment</h4><a href="#home">Browse equipment</a><a href="#request">Request equipment</a><a href="#anaheim-wheelchairs">Anaheim wheelchairs</a></div>
+<div><h4>More</h4><a href="#cities">Cities</a><a href="#blog">Guides</a><a href="#recycle">Recycling</a></div></div>
+<p class="fnote">MegaMed is an independent concierge service; equipment comes from third-party suppliers. Product names belong to their owners. Availability and timing vary by item and location. This site is not medical advice.</p></div></footer>
+<script>
+const items=[["Wheelchair"],["Hospital bed"],["Patient lift"],["Walker"],["Rollator"],["CPAP machine",1],["CPAP mask",1],["BiPAP machine",1],["BiPAP mask",1],["Knee scooter"],["Inogen home oxygen concentrator",1],["Inogen portable oxygen concentrator",1],["Inogen portable concentrator battery"],["Shower chair"],["Transfer bench"],["Lift chair"],["ROHO cushion"],["Nebulizer",1],["Walking boot"],["Crutches"],["Blood pressure monitor"]];
+const $=id=>document.getElementById(id);
+const steps=["New","Waiting on prescription","Sourcing","Quoted","Out for delivery","Delivered","Picked up"];
+const orders=[{item:"CPAP machine",mode:"Buy",city:"Cruise ship, Alaska port call",date:"Urgent",s:1}];
+items.forEach(([n])=>{$("qi").add(new Option(n));$("ri").add(new Option(n))});
+const tiles=[["Mobility", "Chairs, walkers and scooters, delivered ready to use.", "wheelchair", "lite", ["Wheelchair", "Walker", "Rollator", "Knee scooter", "Crutches", "Walking boot"]], ["Breathing", "Oxygen and sleep therapy, from the machines to the masks.", "concentrator", "dark", ["CPAP machine", "CPAP mask", "BiPAP machine", "BiPAP mask", "Inogen home oxygen concentrator", "Inogen portable oxygen concentrator", "Inogen portable concentrator battery", "Nebulizer"]], ["Bathroom", "Safer showers and transfers, set up in the right place.", "showerchair", "dark", ["Shower chair", "Transfer bench"]], ["Home care", "Beds, lifts and comfort for recovery at home.", "bed", "lite", ["Hospital bed", "Patient lift", "Lift chair", "ROHO cushion", "Blood pressure monitor"]]];
+const ART={"wheelchair": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><g transform=\"translate(130 200)\"><circle r=\"82\"/><circle r=\"68\"/><circle r=\"7\"/><path d=\"M0-68V68M-59-34L59 34M-59 34L59-34\"/></g><circle cx=\"322\" cy=\"264\" r=\"22\"/><circle cx=\"322\" cy=\"264\" r=\"6\"/><path d=\"M322 242V226M112 150H278M112 150L92 48H70M108 108H252V150M130 200V150M270 150L318 226H356M116 150V108\"/></svg>", "concentrator": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><rect x=\"120\" y=\"76\" width=\"160\" height=\"196\" rx=\"24\"/><path d=\"M162 76V50a12 12 0 0 1 12-12H226a12 12 0 0 1 12 12V76\"/><rect x=\"146\" y=\"106\" width=\"108\" height=\"52\" rx=\"10\"/><path d=\"M158 132h18l9-15 13 30 11-15h34\"/><circle cx=\"168\" cy=\"194\" r=\"10\"/><circle cx=\"200\" cy=\"194\" r=\"10\"/><circle cx=\"232\" cy=\"194\" r=\"10\"/><path d=\"M150 232H250M150 246H250M280 210C346 210 360 150 334 118\"/><circle cx=\"332\" cy=\"110\" r=\"9\"/></svg>", "showerchair": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><rect x=\"124\" y=\"62\" width=\"152\" height=\"60\" rx=\"10\"/><path d=\"M148 62V122M176 62V122M204 62V122M232 62V122M252 62V122\"/><path d=\"M136 122V148M264 122V148\"/><rect x=\"104\" y=\"148\" width=\"192\" height=\"20\" rx=\"10\"/><path d=\"M126 168L106 262M274 168L294 262M116 215H284M94 262H118M282 262H306\"/><path d=\"M296 30H372M308 40v12M330 44v18M352 40v12M316 74v10M342 80v12\"/></svg>", "bed": "<svg viewBox=\"0 0 400 300\" aria-hidden=\"true\"><rect x=\"64\" y=\"164\" width=\"290\" height=\"38\" rx=\"14\"/><path d=\"M96 164L142 96H178L136 164\"/><path d=\"M190 164V132H326V164M224 132V164M258 132V164M292 132V164\"/><path d=\"M64 202V104M354 202V146\"/><path d=\"M92 202V228M326 202V228\"/><circle cx=\"92\" cy=\"244\" r=\"16\"/><circle cx=\"326\" cy=\"244\" r=\"16\"/><circle cx=\"92\" cy=\"244\" r=\"4\"/><circle cx=\"326\" cy=\"244\" r=\"4\"/></svg>"};
+tiles.forEach(([t,tag,a,th,names])=>{
+ const d=document.createElement("div");d.className="tile "+th;
+ d.innerHTML="<h3>"+t+"</h3><p class='tl2'>"+tag+"</p>";
+ const c=document.createElement("div");c.className="chips";
+ names.forEach(n=>{const b=document.createElement("button");b.className="chip";b.dataset.item=n;b.textContent=n;c.append(b)});
+ d.append(c);const w=document.createElement("div");w.className="art";w.innerHTML=ART[a];d.append(w);$("cat").append(d);
+});
+const rxCheck=()=>$("rx").hidden=!items.find(i=>i[0]===$("ri").value)[1];
+$("ri").onchange=rxCheck;
+const zones={"928":["Anaheim area","2 to 4 hours",35],"100":["Manhattan","3 to 6 hours",55],"606":["Chicago","same day",45],"770":["Houston","next day",40]};
+items.forEach(([n])=>$("zi").add(new Option(n)));
+const zreset=()=>{$("zout").textContent="";$("zreq").hidden=true};
+$("zip").oninput=$("zi").onchange=zreset;
+$("zgo").onclick=()=>{
+ zreset();
+ const z=$("zip").value.trim();
+ if(!/^\d{5}$/.test(z)){$("zout").textContent="Enter a 5-digit ZIP code.";return}
+ const a=zones[z.slice(0,3)],rx=items.find(i=>i[0]===$("zi").value)[1];
+ $("zout").textContent=(a?"Sample estimate for "+a[0]+": delivery "+a[1]+", delivery fee $"+a[2]+". Equipment price is quoted separately.":"We’ll check suppliers near "+z+" and send you availability, timing and cost.")+(rx?" A prescription is needed first.":"");
+ $("zreq").hidden=false;
+};
+$("zreq").onclick=()=>start($("zi").value,"ZIP "+$("zip").value.trim());
+const cities=["Abilene, TX","Abington, PA","Ahwatukee Foothills, AZ","Akron, OH","Alafaya, FL","Alameda, CA","Albany Park, IL","Albany, GA","Albany, NY","Albany, OR","Albuquerque, NM","Alexandria, VA","Alhambra, AZ","Alhambra, CA","Alief, TX","Aliso Viejo, CA","Allapattah, FL","Allen, TX","Allentown, PA","Alpharetta, GA","Amarillo, TX","Ames, IA","Amherst, NY","Anaheim, CA","Anchorage, AK","Anderson, IN","Ankeny, IA","Ann Arbor, MI","Antioch, CA","Apple Valley, CA","Apple Valley, MN","Appleton, WI","Arcadia, CA","Arden-Arcade, CA","Arlington Heights, IL","Arlington, TX","Arlington, VA","Arvada, CO","Asheville, NC","Astoria, NY","Atascocita, TX","Athens, GA","Atlanta, GA","Auburn, AL","Auburn, WA","Aurora, CO","Aurora, IL","Austin, TX","Avondale, AZ","Bakersfield, CA","Baldwin Park, CA","Baltimore, MD","Bartlett, TN","Baton Rouge, LA","Battle Creek, MI","Bayonne, NJ","Bayside, NY","Baytown, TX","Beaumont, TX","Beaverton, OR","Bellevue, NE","Bellevue, WA","Bellflower, CA","Bellingham, WA","Belmont Cragin, IL","Bend, OR","Bensalem, PA","Bensonhurst, NY","Berkeley, CA","Berwyn, IL","Bethesda, MD","Bethlehem, PA","Billings, MT","Birmingham, AL","Bismarck, ND","Blaine, MN","Bloomington, IL","Bloomington, IN","Bloomington, MN","Blue Springs, MO","Boca Raton, FL","Boise, ID","Bolingbrook, IL","Bonita Springs, FL","Borough Park, NY","Bossier City, LA","Boston, MA","Boulder, CO","Bowie, MD","Bowling Green, KY","Boyle Heights, CA","Boynton Beach, FL","Bradenton, FL","Brandon, FL","Brentwood, CA","Brentwood, NY","Briarwood, NY","Bridgeport, CT","Bristol, CT","Brockton, MA","Broken Arrow, OK","Brookhaven, GA","Brookline, MA","Brooklyn Park, MN","Brooklyn, NY","Broomfield, CO","Brownsville, NY","Brownsville, TX","Bryan, TX","Buckeye, AZ","Buena Park, CA","Buffalo, NY","Burbank, CA","Burien, WA","Burlington, NC","Burnsville, MN","Bushwick, NY","Caldwell, ID","Camarillo, CA","Cambridge, MA","Camden, NJ","Canarsie, NY","Canoga Park, CA","Canton, MI","Canton, OH","Canyon Country, CA","Cape Coral, FL","Carlsbad, CA","Carmel, IN","Carmichael, CA","Carol City, FL","Carrollton, TX","Carson City, NV","Carson, CA","Cary, NC","Casa Grande, AZ","Casas Adobes, AZ","Casper, WY","Castle Rock, CO","Castro Valley, CA","Catalina Foothills, AZ","Cathedral City, CA","Cedar Park, TX","Cedar Rapids, IA","Centennial, CO","Center City, PA","Central City, AZ","Centreville, VA","Champaign, IL","Chandler, AZ","Chapel Hill, NC","Charleston, SC","Charlotte, NC","Chattanooga, TN","Cheektowaga, NY","Cherry Hill, NJ","Chesapeake, VA","Cheyenne, WY","Chicago Lawn, IL","Chicago, IL","Chico, CA","Chicopee, MA","Chinatown, CA","Chinatown, NY","Chino Hills, CA","Chino, CA","Chula Vista, CA","Cicero, IL","Cincinnati, OH","Citrus Heights, CA","City of Milford (balance), CT","Clarksville, TN","Clay, NY","Clearwater, FL","Cleveland, OH","Clifton, NJ","Clinton Township, MI","Clovis, CA","Coconut Creek, FL","College Station, TX","Colorado Springs, CO","Colton, CA","Columbia, MD","Columbia, MO","Columbia, SC","Columbus, GA","Columbus, OH","Commerce City, CO","Compton, CA","Concord, CA","Concord, NC","Coney Island, NY","Conroe, TX","Conway, AR","Coon Rapids, MN","Coral Gables, FL","Coral Springs, FL","Cordova, TN","Corona, CA","Corona, NY","Corpus Christi, TX","Corvallis, OR","Costa Mesa, CA","Council Bluffs, IA","Cranston, RI","Cupertino, CA","Cypress Hills, NY","Dale City, VA","Dallas, TX","Daly City, CA","Danbury, CT","Davenport, IA","Davie, FL","Davis, CA","Dayton, OH","Daytona Beach, FL","DeSoto, TX","Dearborn Heights, MI","Dearborn, MI","Decatur, AL","Decatur, IL","Deer Valley, AZ","Deerfield Beach, FL","Delano, CA","Delray Beach, FL","Deltona, FL","Denton, TX","Denver, CO","Des Moines, IA","Des Plaines, IL","Detroit, MI","Diamond Bar, CA","Doral, FL","Dothan, AL","Downey, CA","Dublin, CA","Dubuque, IA","Duluth, MN","Dundalk, MD","Durham, NC","Eagan, MN","East Chattanooga, TN","East Flatbush, NY","East Hampton, VA","East Harlem, NY","East Hartford, CT","East Independence, MO","East Los Angeles, CA","East New York, NY","East Norwalk, CT","East Orange, NJ","East Pensacola Heights, FL","East Village, NY","Eastvale, CA","Eau Claire, WI","Eden Prairie, MN","Edgewater, IL","Edina, MN","Edinburg, TX","Edison, NJ","Edmond, OK","El Cajon, CA","El Monte, CA","El Paso, TX","Elgin, IL","Elizabeth, NJ","Elk Grove, CA","Elkhart, IN","Ellicott City, MD","Elmhurst, NY","Elyria, OH","Encanto, AZ","Enchanted Hills, NM","Encinitas, CA","Enid, OK","Enterprise, NV","Erie, PA","Escondido, CA","Eugene, OR","Euless, TX","Evanston, IL","Evansville, IN","Everett, WA","Fairfield, CA","Fairfield, CT","Fall River, MA","Fargo, ND","Farmington Hills, MI","Fayetteville, AR","Fayetteville, NC","Federal Way, WA","Financial District, NY","Fishers, IN","Flagami, FL","Flagstaff, AZ","Flatbush, NY","Flatlands, NY","Flint, MI","Florence-Graham, CA","Florissant, MO","Flower Mound, TX","Folsom, CA","Fontana, CA","Fordham, NY","Forest Hills, NY","Fort Collins, CO","Fort Lauderdale, FL","Fort Myers, FL","Fort Smith, AR","Fort Wayne, IN","Fort Worth, TX","Fountain Valley, CA","Fountainebleau, FL","Framingham Center, MA","Framingham, MA","Franklin, TN","Frederick, MD","Fremont, CA","Fresno, CA","Frisco, TX","Fullerton, CA","Gainesville, FL","Gaithersburg, MD","Galveston, TX","Garden Grove, CA","Gardena, CA","Garland, TX","Gary, IN","Gastonia, NC","Georgetown, TX","Germantown, MD","Gilbert, AZ","Gilroy, CA","Glen Burnie, MD","Glendale, AZ","Glendale, CA","Glendora, CA","Goodyear, AZ","Grand Forks, ND","Grand Island, NE","Grand Junction, CO","Grand Prairie, TX","Grand Rapids, MI","Grapevine, TX","Gravesend, NY","Great Falls, MT","Greeley, CO","Green Bay, WI","Greenburgh, NY","Greensboro, NC","Greenville, NC","Greenville, SC","Greenwood, IN","Gresham, OR","Gulfport, MS","Hacienda Heights, CA","Hamden, CT","Hamilton, OH","Hammond, IN","Hampton, VA","Hanford, CA","Harlem, NY","Harlingen, TX","Harrisonburg, VA","Hartford, CT","Haverhill, MA","Hawthorne, CA","Hayward, CA","Hemet, CA","Hempstead, NY","Henderson, NV","Hendersonville, TN","Hesperia, CA","Hialeah, FL","High Point, NC","Highland, CA","Highlands Ranch, CO","Hillsboro, OR","Hoboken, NJ","Hoffman Estates, IL","Hollywood, CA","Hollywood, FL","Homestead, FL","Honolulu, HI","Hoover, AL","Houston, TX","Huntersville, NC","Huntington Beach, CA","Huntington Park, CA","Huntsville, AL","Idaho Falls, ID","Independence, MO","Indianapolis, IN","Indio, CA","Inglewood, CA","Iowa City, IA","Irondequoit, NY","Ironville, KY","Irvine, CA","Irving Park, IL","Irving, TX","Irvington, NJ","Jackson Heights, NY","Jackson, MS","Jackson, NJ","Jackson, TN","Jacksonville, FL","Jacksonville, NC","Jamaica, NY","Janesville, WI","Jersey City, NJ","Johns Creek, GA","Johnson City, TN","Joliet, IL","Jonesboro, AR","Joplin, MO","Jupiter, FL","Kalamazoo, MI","Kansas City, KS","Kansas City, MO","Kendale Lakes, FL","Kendall, FL","Kenner, LA","Kennewick, WA","Kenosha, WI","Kent, WA","Kentwood, MI","Kettering, OH","Killeen, TX","Kings Bridge, NY","Kingsport, TN","Kirkland, WA","Kissimmee, FL","Knoxville, TN","Kokomo, IN","Koreatown, CA","La Crosse, WI","La Habra, CA","La Mesa, CA","Lafayette, IN","Lafayette, LA","Laguna Niguel, CA","Lake Charles, LA","Lake Elsinore, CA","Lake Forest, CA","Lake Havasu City, AZ","Lakeland, FL","Lakeville, MN","Lakewood, CA","Lakewood, CO","Lakewood, NJ","Lakewood, OH","Lakewood, WA","Lancaster, CA","Lancaster, PA","Lansing, MI","Laredo, TX","Largo, FL","Las Cruces, NM","Las Vegas, NV","Lauderhill, FL","Lawrence, KS","Lawrence, MA","Lawton, OK","Layton, UT","League City, TX","Lee's Summit, MO","Leesburg, VA","Lehi, UT","Lehigh Acres, FL","Lenexa, KS","Levittown, NY","Levittown, PA","Lewisville, TX","Lexington, KY","Lexington-Fayette, KY","Lincoln Park, IL","Lincoln, NE","Little Rock, AR","Livermore, CA","Livonia, MI","Lodi, CA","Logan Square, IL","Logan, UT","Long Beach, CA","Longmont, CO","Longview, TX","Lorain, OH","Los Angeles, CA","Louisville, KY","Loveland, CO","Lowell, MA","Lubbock, TX","Lynchburg, VA","Lynn, MA","Lynwood, CA","Macon, GA","Madera, CA","Madison, WI","Malden, MA","Manchester, NH","Manhattan, KS","Manhattan, NY","Mansfield, TX","Manteca, CA","Maple Grove, MN","Margate, FL","Marietta, GA","Marysville, WA","Maryvale, AZ","McAllen, TX","McKinney, TX","Meads, KY","Medford, MA","Medford, OR","Melbourne, FL","Memphis, TN","Menifee, CA","Merced, CA","Meriden, CT","Meridian, ID","Mesa, AZ","Mesquite, TX","Metairie Terrace, LA","Metairie, LA","Methuen, MA","Miami Beach, FL","Miami Gardens, FL","Miami, FL","Middletown, NJ","Midland, TX","Midwest City, OK","Milford, CT","Millcreek, UT","Milpitas, CA","Milwaukee, WI","Minneapolis, MN","Minnetonka Mills, MN","Minnetonka, MN","Mira Mesa, CA","Miramar, FL","Mission Viejo, CA","Mission, TX","Missoula, MT","Missouri City, TX","Mobile, AL","Modesto, CA","Montebello, CA","Monterey Park, CA","Montgomery, AL","Moore, OK","Moreno Valley, CA","Morningside Heights, NY","Mott Haven, NY","Mount Pleasant, SC","Mount Prospect, IL","Mount Vernon, NY","Mountain View, CA","Muncie, IN","Murfreesboro, TN","Murrieta, CA","Nampa, ID","Napa, CA","Naperville, IL","Nashua, NH","Nashville, TN","National City, CA","Near North Side, IL","New Bedford, MA","New Braunfels, TX","New Britain, CT","New Brunswick, NJ","New Haven, CT","New Orleans, LA","New Rochelle, NY","New South Memphis, TN","New York City, NY","Newark, NJ","Newport Beach, CA","Newport News, VA","Newton, MA","Noblesville, IN","Norfolk, VA","Normal, IL","Norman, OK","North Bergen, NJ","North Charleston, SC","North Chicopee, MA","North Hills, CA","North Hollywood, CA","North La Crosse, WI","North Las Vegas, NV","North Little Rock, AR","North Miami, FL","North Peoria, IL","North Port, FL","North Richland Hills, TX","North Stamford, CT","Northridge, CA","Norwalk, CA","Norwalk, CT","Novato, CA","Novi, MI","O'Fallon, MO","Oak Lawn, IL","Oak Park, IL","Oakland, CA","Ocala, FL","Oceanside, CA","Odessa, TX","Ogden, UT","Oklahoma City, OK","Olathe, KS","Olympia, WA","Omaha, NE","Ontario, CA","Orange, CA","Orem, UT","Orland Park, IL","Orlando, FL","Oshkosh, WI","Overland Park, KS","Owensboro, KY","Oxnard, CA","Ozone Park, NY","Palatine, IL","Palm Bay, FL","Palm Beach Gardens, FL","Palm Coast, FL","Palm Desert, CA","Palm Harbor, FL","Palmdale, CA","Palo Alto, CA","Paradise, NV","Paramount, CA","Park Slope, NY","Parkchester, NY","Parma, OH","Parsippany, NJ","Pasadena, CA","Pasadena, TX","Pasco, WA","Passaic, NJ","Paterson, NJ","Pawtucket, RI","Peabody, MA","Pearland, TX","Pembroke Pines, FL","Pensacola, FL","Peoria, AZ","Peoria, IL","Perris, CA","Perth Amboy, NJ","Petaluma, CA","Pflugerville, TX","Pharr, TX","Philadelphia, PA","Phoenix, AZ","Pico Rivera, CA","Pine Hills, FL","Pinellas Park, FL","Piscataway, NJ","Pittsburg, CA","Pittsburgh, PA","Placentia, CA","Plainfield, NJ","Plano, TX","Plantation, FL","Pleasanton, CA","Plymouth, MN","Pocatello, ID","Poinciana, FL","Pomona, CA","Pompano Beach, FL","Pontiac, MI","Port Arthur, TX","Port Charlotte, FL","Port Orange, FL","Port Saint Lucie, FL","Portage Park, IL","Porterville, CA","Portland, ME","Portland, OR","Portsmouth Heights, VA","Portsmouth, VA","Poway, CA","Providence, RI","Provo, UT","Pueblo, CO","Queens Village, NY","Queens, NY","Quincy, MA","Racine, WI","Raleigh, NC","Rancho Cordova, CA","Rancho Cucamonga, CA","Rancho Penasquitos, CA","Rapid City, SD","Reading, PA","Redding, CA","Redlands, CA","Redmond, WA","Redondo Beach, CA","Redwood City, CA","Reno, NV","Renton, WA","Reston, VA","Revere, MA","Rialto, CA","Richardson, TX","Richland, WA","Richmond Hill, NY","Richmond, CA","Richmond, VA","Ridgewood, NY","Rio Rancho, NM","Riverside, CA","Riverview, FL","Roanoke, VA","Rochester Hills, MI","Rochester, MN","Rochester, NY","Rock Hill, SC","Rockford, IL","Rocklin, CA","Rockville, MD","Rocky Mount, NC","Rogers Park, IL","Rogers, AR","Rosemead, CA","Roseville, CA","Roswell, GA","Round Rock, TX","Rowlett, TX","Royal Oak, MI","Sacramento, CA","Saint Charles, MO","Saint Clair Shores, MI","Saint Cloud, MN","Saint George, UT","Saint Joseph, MO","Saint Paul, MN","Saint Peters, MO","Salem, OR","Salinas, CA","Salt Lake City, UT","Sammamish, WA","San Angelo, TX","San Antonio, TX","San Bernardino, CA","San Clemente, CA","San Diego, CA","San Francisco, CA","San Jose, CA","San Leandro, CA","San Marcos, CA","San Marcos, TX","San Mateo, CA","San Pedro, CA","San Rafael, CA","San Ramon, CA","San Tan Valley, AZ","Sandy Hills, UT","Sandy Springs, GA","Sandy, UT","Sanford, FL","Santa Ana, CA","Santa Barbara, CA","Santa Clara, CA","Santa Clarita, CA","Santa Cruz, CA","Santa Fe, NM","Santa Maria, CA","Santa Monica, CA","Santa Rosa, CA","Santee, CA","Sarasota, FL","Savannah, GA","Schaumburg, IL","Schenectady, NY","Scottsdale, AZ","Scranton, PA","Seattle, WA","Shawnee, KS","Sheepshead Bay, NY","Shelby, MI","Sherman Oaks, CA","Shoreline, WA","Shreveport, LA","Silver Spring, MD","Simi Valley, CA","Sioux City, IA","Sioux Falls, SD","Skokie, IL","Smyrna, GA","Somerville, MA","South Bend, IN","South Boston, MA","South Gate, CA","South Hill, WA","South Jordan, UT","South Lawndale, IL","South Ozone Park, NY","South Peabody, MA","South San Francisco, CA","South Shore, IL","South Suffolk, VA","South Vineland, NJ","South Whittier, CA","Southaven, MS","Southfield, MI","Sparks, NV","Spokane Valley, WA","Spokane, WA","Spring Hill, FL","Spring Valley, NV","Spring, TX","Springdale, AR","Springfield, IL","Springfield, MA","Springfield, MO","Springfield, OH","Springfield, OR","St. Louis, MO","St. Petersburg, FL","Stamford, CT","Staten Island, NY","Sterling Heights, MI","Stockton, CA","Stonecrest, GA","Stratford, CT","Suffolk, VA","Sugar Land, TX","Sunnyvale, CA","Sunrise Manor, NV","Sunrise, FL","Sunset Park, NY","Surprise, AZ","Syracuse, NY","Tacoma, WA","Tallahassee, FL","Tamarac, FL","Tamiami, FL","Tampa, FL","Taunton, MA","Taylor, MI","Taylorsville, UT","Temecula, CA","Tempe Junction, AZ","Tempe, AZ","Temple, TX","Terre Haute, IN","The Bronx, NY","The Hammocks, FL","The Villages, FL","The Woodlands, TX","Thornton, CO","Thousand Oaks, CA","Tigard, OR","Tinley Park, IL","Toledo, OH","Toms River, NJ","Topeka, KS","Torrance, CA","Town 'n' Country, FL","Towson, MD","Tracy, CA","Trenton, NJ","Tri-Cities, WA","Troy, MI","Tucson, AZ","Tulare, CA","Tulsa, OK","Turlock, CA","Tuscaloosa, AL","Tustin, CA","Tyler, TX","Union City, CA","Union City, NJ","Union, NJ","Universal City, CA","Upland, CA","Uptown, IL","Utica, NY","Vacaville, CA","Valdosta, GA","Valencia, CA","Vallejo, CA","Valley Glen, CA","Van Nuys, CA","Vancouver, WA","Ventura, CA","Victoria, TX","Victorville, CA","Vineland, NJ","Virginia Beach, VA","Visalia, CA","Vista, CA","Waco, TX","Wakefield, NY","Waldorf, MD","Walnut Creek, CA","Waltham, MA","Warner Robins, GA","Warren, MI","Warwick, RI","Washington Heights, NY","Washington, DC","Waterbury, CT","Waterford, MI","Waterloo, IA","Watsonville, CA","Waukegan, IL","Waukesha, WI","Wayne, NJ","Wellington, FL","West Albany, NY","West Allis, WI","West Bloomfield Township, MI","West Coon Rapids, MN","West Covina, CA","West Des Moines, IA","West Gulfport, MS","West Hartford, CT","West Haven, CT","West Hollywood, FL","West Jordan, UT","West Lynchburg, VA","West New York, NJ","West Palm Beach, FL","West Raleigh, NC","West Ridge, IL","West Sacramento, CA","West Town, IL","West Valley City, UT","Westland, MI","Westminster, CA","Westminster, CO","Weston, FL","Weymouth, MA","Wheaton, IL","White Plains, NY","Whittier, CA","Wichita Falls, TX","Wichita, KS","Wilmington, DE","Wilmington, NC","Winston-Salem, NC","Woodbury, MN","Woodland Hills, CA","Woodland, CA","Worcester, MA","Wyoming, MI","Yakima, WA","Yonkers, NY","Yorba Linda, CA","Youngstown, OH","Yuba City, CA","Yucaipa, CA","Yuma, AZ"];
+cities.forEach(c=>$("cl").append(new Option(c)));
+function showCities(){
+ const q=$("cq").value.trim().toLowerCase();
+ $("cities").replaceChildren(...cities.filter(c=>q.length===2?c.toLowerCase().endsWith(", "+q):c.toLowerCase().includes(q)).map(c=>{
+  const li=document.createElement("li"),b=document.createElement("button");
+  b.textContent="Request";b.onclick=()=>start($("ri").value,c);li.append(c,b);return li;
+ }));
+}
+$("cq").oninput=showCities;showCities();
+function start(item,city){$("ri").value=item;$("rc").value=city||"";$("err").textContent="";rxCheck();location.hash="request"}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-item]");if(b)start(b.dataset.item,b.dataset.city)});
+$("go").onclick=()=>start($("qi").value,$("qc").value);
+function draw(){
+ $("orders").replaceChildren(...orders.map(o=>{
+  const d=document.createElement("div");d.className="box";
+  const t=document.createElement("p");t.textContent=o.mode+": "+o.item+", "+o.city+". Needed: "+o.date;
+  const b=document.createElement("button");b.textContent=steps[o.s];
+  b.onclick=()=>{o.s=(o.s+1)%steps.length;draw()};
+  d.append(t,b);return d;
+ }));
+}
+$("send").onclick=()=>{
+ const city=$("rc").value.trim(),date=$("rd").value;
+ if(!city||!date){$("err").textContent="Add a delivery location and a date.";return}
+ const item=$("ri").value;
+ orders.unshift({item,mode:$("rm").value,city,date,s:items.find(i=>i[0]===item)[1]?1:0});
+ draw();location.hash="desk";
+};
+function route(){
+ let v=location.hash.slice(1);if(!$("v-"+v))v="home";
+ document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="v-"+v);scrollTo(0,0);
+}
+$("ysend").onclick=()=>{
+ $("yok").textContent="";$("yerr").textContent="";
+ const z=$("yz").value.trim(),q=parseInt($("yq").value,10);
+ if(!/^\d{5}$/.test(z)||!(q>=1)){$("yerr").textContent="Enter a 5-digit ZIP code and a quantity of 1 or more.";return}
+ orders.unshift({item:"Recycle "+q+" x "+$("yi").value+" ("+$("yc").value+")",mode:"Recycle",city:"ZIP "+z,date:"Not set",s:0});
+ draw();$("yok").textContent="Request added to the concierge desk. In the live site we would reply with next steps.";
+};
+$("n-items").textContent=items.length;$("n-cities").textContent=cities.length.toLocaleString("en-US");
+addEventListener("hashchange",route);rxCheck();draw();route();
+</script>
+</body>
+</html>
