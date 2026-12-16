@@ -32,7 +32,11 @@ const esc = (s: string) =>
 async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
   const key = Deno.env.get("RESEND_API_KEY");
   const from = Deno.env.get("FROM_EMAIL");
-  if (!key || !from || !to) return false;
+  if (!key || !from || !to) {
+    const missing = [!key && "RESEND_API_KEY", !from && "FROM_EMAIL", !to && "NOTIFY_EMAIL/recipient"].filter(Boolean);
+    console.warn("email skipped, missing:", missing.join(", "));
+    return false;
+  }
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
