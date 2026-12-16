@@ -387,6 +387,7 @@ main:has(#v-home:not([hidden])){max-width:none;padding:0}
 @media(max-width:40rem){.cx-ask{border-radius:1.6rem;padding:1rem}.cx-ask input{width:100%}.cx-ask select{max-width:100%;width:100%}.cx-ask button{width:100%}.cx-scroll{display:none}}
 @media(max-width:52rem){header nav{display:none}header .in{flex-wrap:nowrap}header .btn{display:inline-block;margin-left:auto}.brand{margin-right:0}}
 
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden} label.chk{display:flex;gap:.6rem;align-items:flex-start;font-weight:400} label.chk input{width:auto;margin:.25rem 0 0;flex:none} .ok{color:#0a7a3d;font-weight:600} button[disabled]{opacity:.6;cursor:wait}
 </style>
 </head>
 <body>
@@ -522,27 +523,40 @@ main:has(#v-home:not([hidden])){max-width:none;padding:0}
 
 <section id="v-recycle" hidden>
 <h1>Recycle your oxygen concentrator</h1>
-<p>Send us equipment you no longer use. Demo only: nothing is sent or saved, so use made-up details.</p>
+<p>Send us equipment you no longer use. We’ll email you a free shipping label or arrange a pickup.</p>
 <label>Equipment<select id="yi"><option>Oxygen concentrator, home</option><option>Oxygen concentrator, portable</option><option>CPAP or BiPAP machine</option><option>Other respiratory equipment</option></select></label>
 <label>Brand and model<input id="yb"></label>
 <label>Quantity<input id="yq" type="number" min="1" value="1"></label>
 <label>Condition<select id="yc"><option>Working</option><option>Not working</option><option>Not sure</option></select></label>
 <label>Pickup ZIP code<input id="yz" inputmode="numeric" maxlength="5"></label>
 <div class="box"><b>Before you send it</b><p>Remove tubing, masks, cannulas, filters and any memory card. Wipe down the outside. Leave out names, prescriptions and other personal papers.</p></div>
-<p id="yerr" role="alert"></p><p id="yok" role="status"></p>
+<label>Your name<input id="yn" autocomplete="name" maxlength="120"></label>
+<label>Email<input id="ye" type="email" autocomplete="email" maxlength="254"></label>
+<label>Phone (optional)<input id="yp" type="tel" autocomplete="tel" maxlength="40"></label>
+<label class="hp" aria-hidden="true">Website<input id="yw" tabindex="-1" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="ycons"> I agree to be contacted about this request.</label>
+<p id="yerr" role="alert"></p><p id="yok" class="ok" role="status"></p>
 <button id="ysend">Request a shipping label or pickup</button>
 </section>
 
 <section id="v-request" hidden>
 <h1>Your request</h1>
-<p>Demo only: nothing is sent or saved after you close the page. Use made-up details.</p>
+<p>Tell us what you need. We’ll confirm availability, price and delivery by phone or email.</p>
 <label>Equipment<select id="ri"></select></label>
 <label>Rent or buy<select id="rm"><option>Rent</option><option>Buy</option></select></label>
 <label>Delivery location<input id="rc" list="cl"></label>
 <label>Needed by<input id="rd" type="date"></label>
 <p id="rx" class="box">This item needs a prescription. We’ll ask for it, or for your physician’s contact, through a secure upload.</p>
-<p id="err" role="alert"></p>
-<button id="send">Add to concierge desk</button>
+<div id="rxf"><label>Physician name (optional)<input id="pn" autocomplete="off" maxlength="120"></label><label>Physician phone (optional)<input id="pp" type="tel" maxlength="40"></label></div>
+<label>Your name<input id="rn" autocomplete="name" maxlength="120" required></label>
+<label>Email<input id="re" type="email" autocomplete="email" maxlength="254" required></label>
+<label>Phone<input id="rp" type="tel" autocomplete="tel" maxlength="40"></label>
+<label>Notes (optional)<textarea id="rnotes" rows="3" maxlength="2000"></textarea></label>
+<label class="hp" aria-hidden="true">Website<input id="rw" tabindex="-1" autocomplete="off"></label>
+<label class="chk"><input type="checkbox" id="rcons"> I agree to be contacted about this request.</label>
+<label class="chk"><input type="checkbox" id="rsms"> Text me updates about my order.</label>
+<p id="err" role="alert"></p><p id="rok" class="ok" role="status"></p>
+<button id="send">Send request</button>
 </section>
 
 <section id="v-desk" hidden>
@@ -571,7 +585,7 @@ tiles.forEach(([t,tag,a,th,names])=>{
  names.forEach(n=>{const b=document.createElement("button");b.className="chip";b.dataset.item=n;b.textContent=n;c.append(b)});
  d.append(c);const w=document.createElement("div");w.className="art";w.innerHTML=ART[a];d.append(w);$("cat").append(d);
 });
-const rxCheck=()=>$("rx").hidden=!items.find(i=>i[0]===$("ri").value)[1];
+const rxCheck=()=>{const n=!items.find(i=>i[0]===$("ri").value)[1];$("rx").hidden=n;$("rxf").hidden=n};
 $("ri").onchange=rxCheck;
 const zones={"928":["Anaheim area","2 to 4 hours",35],"100":["Manhattan","3 to 6 hours",55],"606":["Chicago","same day",45],"770":["Houston","next day",40]};
 items.forEach(([n])=>$("zi").add(new Option(n)));
@@ -608,23 +622,40 @@ function draw(){
   d.append(t,b);return d;
  }));
 }
-$("send").onclick=()=>{
- const city=$("rc").value.trim(),date=$("rd").value;
+const API="https://dgmlcuawgfrqbycwvhzu.supabase.co/functions/v1/submit-request",KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRnbWxjdWF3Z2ZycWJ5Y3d2aHp1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczNzI3MjcsImV4cCI6MjExMjk0ODcyN30.W--Gy3fx8w9iPTPPAvH2I5y22mi8YrVWQ605gsGZSss";
+const EM=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function post(body,btn,err,ok){
+ btn.disabled=true;err.textContent="";ok.textContent="";
+ try{
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY,Authorization:"Bearer "+KEY},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!d.ok)throw new Error(d.error||"Something went wrong. Please try again.");
+  return d;
+ }catch(e){err.textContent=e.message==="Failed to fetch"?"We couldn't reach our server. Check your connection and try again.":e.message;return null}
+ finally{btn.disabled=false}
+}
+$("send").onclick=async()=>{
+ const city=$("rc").value.trim(),date=$("rd").value,name=$("rn").value.trim(),email=$("re").value.trim();
  if(!city||!date){$("err").textContent="Add a delivery location and a date.";return}
- const item=$("ri").value;
- orders.unshift({item,mode:$("rm").value,city,date,s:items.find(i=>i[0]===item)[1]?1:0});
- draw();location.hash="desk";
+ if(name.length<2||!EM.test(email)){$("err").textContent="Add your name and a valid email address.";return}
+ if(!$("rcons").checked){$("err").textContent="Please agree to be contacted about this request.";return}
+ const d=await post({type:"request",item:$("ri").value,mode:$("rm").value,location:city,needed_by:date,name,email,phone:$("rp").value,
+  physician_name:$("rxf").hidden?"":$("pn").value,physician_phone:$("rxf").hidden?"":$("pp").value,notes:$("rnotes").value,
+  consent:true,sms_consent:$("rsms").checked,website:$("rw").value},$("send"),$("err"),$("rok"));
+ if(d){$("rok").textContent="Thank you! Your request was sent (reference "+(d.ref||"received")+"). We\u2019ve emailed you a copy and will be in touch shortly.";["rc","rd","rn","re","rp","pn","pp","rnotes"].forEach(i=>$(i).value="");$("rcons").checked=$("rsms").checked=false}
 };
 function route(){
  let v=location.hash.slice(1);if(!$("v-"+v))v="home";
  document.querySelectorAll("section").forEach(s=>s.hidden=s.id!=="v-"+v);scrollTo(0,0);
 }
-$("ysend").onclick=()=>{
+$("ysend").onclick=async()=>{
  $("yok").textContent="";$("yerr").textContent="";
- const z=$("yz").value.trim(),q=parseInt($("yq").value,10);
+ const z=$("yz").value.trim(),q=parseInt($("yq").value,10),name=$("yn").value.trim(),email=$("ye").value.trim();
  if(!/^\d{5}$/.test(z)||!(q>=1)){$("yerr").textContent="Enter a 5-digit ZIP code and a quantity of 1 or more.";return}
- orders.unshift({item:"Recycle "+q+" x "+$("yi").value+" ("+$("yc").value+")",mode:"Recycle",city:"ZIP "+z,date:"Not set",s:0});
- draw();$("yok").textContent="Request added to the concierge desk. In the live site we would reply with next steps.";
+ if(name.length<2||!EM.test(email)){$("yerr").textContent="Add your name and a valid email address.";return}
+ if(!$("ycons").checked){$("yerr").textContent="Please agree to be contacted about this request.";return}
+ const d=await post({type:"recycle",equipment:$("yi").value,brand:$("yb").value,quantity:q,condition:$("yc").value,zip:z,name,email,phone:$("yp").value,consent:true,website:$("yw").value},$("ysend"),$("yerr"),$("yok"));
+ if(d){$("yok").textContent="Thank you! Your recycling request was sent (reference "+(d.ref||"received")+"). Check your email for next steps.";["yb","yz","yn","ye","yp"].forEach(i=>$(i).value="");$("yq").value=1;$("ycons").checked=false}
 };
 $("n-items").textContent=items.length;$("n-cities").textContent=cities.length.toLocaleString("en-US");
 addEventListener("hashchange",route);rxCheck();draw();route();
